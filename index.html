@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HakimGrow | Smart Farm AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root { --primary: #2d6a4f; --secondary: #1b4332; --success: #40916c; --danger: #e63946; --warning: #f4a261; --info: #48cae4; --dark: #2d3e2d; --gray: #6c757d; --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        body { background: #f0f7f0; color: #2d3e2d; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 12px 0; position: sticky; top: 0; z-index: 100; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo i { font-size: 2rem; background: rgba(255,255,255,0.2); padding: 8px; border-radius: 50%; }
+        .logo-text h1 { font-size: 1.3rem; }
+        .logo-text p { font-size: 0.7rem; opacity: 0.8; }
+        .protocol-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+        .protocol-badge { background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 15px; font-size: 9px; font-weight: bold; }
+        .live-badge { background: #e63946; color: white; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: bold; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+        nav { background: white; border-radius: var(--radius); margin-top: 10px; box-shadow: var(--shadow); overflow-x: auto; }
+        .nav-tabs { display: flex; list-style: none; min-width: 500px; margin: 0; padding: 0; }
+        .nav-tabs li { flex: 1; min-width: 85px; }
+        .nav-tabs a { display: block; padding: 10px 6px; text-align: center; text-decoration: none; color: var(--dark); font-weight: 600; font-size: 0.7rem; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+        .nav-tabs a:hover, .nav-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); background: #f8fff8; }
+        .nav-tabs a i { margin-right: 4px; }
+        main { padding: 20px 0; min-height: calc(100vh - 150px); }
+        .content-section { display: none; animation: fadeIn 0.3s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .section-header h2 { font-size: 1.2rem; color: var(--dark); }
+        .section-header h2 i { color: var(--primary); margin-right: 8px; }
+        .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 20px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #e8f0e8; flex-wrap: wrap; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: white; border-radius: var(--radius); padding: 12px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); border-left: 3px solid var(--primary); transition: all 0.2s; }
+        .stat-card.updated { background: #e8f5e9; transform: scale(1.02); }
+        .stat-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+        .stat-icon.soil { background: #8b5a2b; }
+        .stat-icon.temp { background: var(--danger); }
+        .stat-icon.humidity { background: var(--info); }
+        .stat-icon.light { background: var(--warning); }
+        .stat-icon.water { background: #0077b6; }
+        .stat-icon.ai { background: #7209b7; }
+        .stat-info h3 { font-size: 1.1rem; }
+        .stat-info p { font-size: 0.65rem; color: var(--gray); }
+        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+        .control-card { background: white; border-radius: var(--radius); padding: 15px; text-align: center; box-shadow: var(--shadow); }
+        .control-status { font-size: 1rem; padding: 6px; border-radius: var(--radius); margin: 8px 0; font-weight: bold; }
+        .status-on { background: rgba(64,145,108,0.15); color: var(--success); }
+        .status-off { background: rgba(230,57,70,0.1); color: var(--danger); }
+        .btn { padding: 6px 12px; border-radius: 20px; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .plant-selector { background: white; border-radius: var(--radius); padding: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow); }
+        .plant-selector select { padding: 6px 10px; border-radius: 20px; border: 2px solid var(--primary); background: white; font-weight: bold; font-size: 0.8rem; }
+        .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: bold; display: inline-block; }
+        .status-good { background: rgba(64,145,108,0.15); color: var(--success); }
+        .status-warning { background: rgba(244,162,97,0.15); color: var(--warning); }
+        .status-danger { background: rgba(230,57,70,0.15); color: var(--danger); }
+        .water-warning { background: #ffcccc; border-left: 4px solid #e63946; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: bold; color: #c00; display: none; }
+        .ai-analysis { background: linear-gradient(135deg, #f3e8ff, white); border-radius: var(--radius); padding: 15px; margin-top: 15px; border: 1px solid #d4c4f0; }
+        .comparison-card { background: linear-gradient(135deg, #f8fff8, white); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; border: 1px solid #d4ecd4; }
+        .comparison-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0f0e0; flex-wrap: wrap; gap: 8px; }
+        .current-value { font-weight: bold; font-size: 1rem; }
+        .ideal-value { color: var(--success); font-weight: bold; }
+        .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .chart-container { background: white; border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); }
+        .chart-container canvas { max-height: 250px; width: 100% !important; }
+        .image-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 10px; }
+        .gallery-item { border-radius: 10px; overflow: hidden; border: 1px solid #e0f0e0; cursor: pointer; background: white; }
+        .gallery-item img { width: 100%; height: 100px; object-fit: cover; }
+        .gallery-info { padding: 5px; font-size: 9px; text-align: center; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 500px; }
+        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e8f0e8; }
+        th { background: #f0f7f0; font-weight: 700; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: white; border-radius: var(--radius); padding: 20px; max-width: 400px; width: 90%; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: white; padding: 10px 16px; border-radius: var(--radius); box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1000; display: flex; align-items: center; gap: 10px; transform: translateY(100px); opacity: 0; transition: all 0.3s; max-width: 350px; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .mode-indicator { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
+        .mode-auto { background: rgba(64,145,108,0.15); color: var(--success); }
+        .mode-manual { background: rgba(244,162,97,0.15); color: var(--warning); }
+        footer { background: var(--dark); color: white; padding: 15px; text-align: center; margin-top: 30px; font-size: 0.65rem; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .controls-grid { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 12px; }
+        .form-control { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: var(--radius); font-size: 0.8rem; }
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .form-row .form-group { flex: 1; }
+        .last-update { font-size: 0.65rem; color: #666; margin-top: 5px; text-align: right; }
+        .error-msg { background: #ffebee; color: #c62828; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDzxUisKDPkIiL4dPQVji8N-hilw7v88g",
+            authDomain: "smart-farming-project-4f03f.firebaseapp.com",
+            databaseURL: "https://smart-farming-project-4f03f-default-rtdb.firebaseio.com",
+            projectId: "smart-farming-project-4f03f",
+            storageBucket: "smart-farming-project-4f03f.firebasestorage.app",
+            messagingSenderId: "21578615430",
+            appId: "1:21578615430:web:c74e9017ecba62c32c5f07"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const db = firebase.firestore();
+        
+        // No authentication - rules must be public
+        console.log("Firebase initialized - No auth required");
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <div class="logo-text">
+                    <h1>🌱 HakimGrow</h1>
+                    <p>Smart Farm AI | ESP8266 + ESP32-CAM</p>
+                </div>
+            </div>
+            <div class="protocol-badges">
+                <span class="protocol-badge">ESP8266</span>
+                <span class="protocol-badge">ESP32-CAM</span>
+                <span class="protocol-badge">Live Updates</span>
+                <span class="live-badge"><i class="fas fa-circle"></i> LIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <ul class="nav-tabs">
+            <li><a href="#" data-section="dashboard" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="#" data-section="seedbank"><i class="fas fa-database"></i> Seed Bank</a></li>
+            <li><a href="#" data-section="analysis"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+            <li><a href="#" data-section="controls"><i class="fas fa-microchip"></i> Control & Camera</a></li>
+            <li><a href="#" data-section="ailog"><i class="fas fa-brain"></i> AI Log</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-line"></i> Dashboard</h2>
+                <div id="live-clock" class="btn btn-outline"><i class="far fa-clock"></i> --:--:--</div>
+            </div>
+
+            <div id="error-msg" class="error-msg"></div>
+            <div id="water-warning" class="water-warning">
+                ⚠️ WARNING: Water level is LOW! Pump is DISABLED!
+            </div>
+
+            <div class="plant-selector">
+                <div><i class="fas fa-seedling"></i> <strong>Current Crop:</strong></div>
+                <select id="current-plant-select">
+                    <option value="">-- Select Crop --</option>
+                </select>
+                <div id="plant-status-badge" class="status-badge status-good"><i class="fas fa-check-circle"></i> <span id="health-status">Waiting</span></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card" id="card-soil"><div class="stat-icon soil"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="soil-val">--%</h3><p>Soil Moisture</p></div></div>
+                <div class="stat-card" id="card-temp"><div class="stat-icon temp"><i class="fas fa-thermometer-half"></i></div><div class="stat-info"><h3 id="temp-val">--°C</h3><p>Temperature</p></div></div>
+                <div class="stat-card" id="card-hum"><div class="stat-icon humidity"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="hum-val">--%</h3><p>Air Humidity</p></div></div>
+                <div class="stat-card" id="card-light"><div class="stat-icon light"><i class="fas fa-sun"></i></div><div class="stat-info"><h3 id="light-val">-- lux</h3><p>Light</p></div></div>
+                <div class="stat-card" id="card-water"><div class="stat-icon water"><i class="fas fa-water"></i></div><div class="stat-info"><h3 id="water-val">--%</h3><p>Water Level</p></div></div>
+                <div class="stat-card"><div class="stat-icon ai"><i class="fas fa-brain"></i></div><div class="stat-info"><h3 id="ai-status">Active</h3><p>AI Status</p></div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3><i class="fas fa-bolt"></i> Quick Actions</h3></div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button id="quick-pump" class="btn btn-success"><i class="fas fa-tint"></i> Irrigate Now</button>
+                    <button id="quick-fan-on" class="btn btn-primary"><i class="fas fa-fan"></i> Fan ON</button>
+                    <button id="quick-fan-off" class="btn btn-danger"><i class="fas fa-fan"></i> Fan OFF</button>
+                    <button id="quick-light-on" class="btn btn-warning"><i class="fas fa-lightbulb"></i> Light ON</button>
+                    <button id="quick-light-off" class="btn btn-danger"><i class="fas fa-lightbulb"></i> Light OFF</button>
+                </div>
+            </div>
+
+            <div class="ai-analysis" id="ai-recommendation">
+                <i class="fas fa-robot"></i> <strong>AI Recommendation:</strong>
+                <span id="ai-rec-text">Select a crop first</span>
+            </div>
+            <div class="last-update" id="last-update-time"><i class="fas fa-sync-alt fa-fw"></i> Waiting for data...</div>
+        </section>
+
+        <!-- Seed Bank Section -->
+        <section id="seedbank" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-database"></i> Seed Bank</h2>
+                <button id="open-add-plant" class="btn btn-primary"><i class="fas fa-plus"></i> Add Plant</button>
+            </div>
+            <div class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>#</th><th>Name</th><th>Soil Ideal</th><th>Temp Ideal</th><th>Humidity Ideal</th><th>Light Ideal</th><th>Actions</th></tr></thead>
+                        <tbody id="plants-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analysis" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-pie"></i> Analytics & Charts</h2>
+            </div>
+            <div class="comparison-card">
+                <div class="comparison-row"><span><i class="fas fa-tint"></i> Soil Moisture</span><span class="current-value" id="comp-soil">--%</span><span>Ideal: <span class="ideal-value" id="ideal-soil">--%</span></span><span id="soil-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-thermometer-half"></i> Temperature</span><span class="current-value" id="comp-temp">--°C</span><span>Ideal: <span class="ideal-value" id="ideal-temp">--°C</span></span><span id="temp-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-tint"></i> Air Humidity</span><span class="current-value" id="comp-hum">--%</span><span>Ideal: <span class="ideal-value" id="ideal-hum">--%</span></span><span id="hum-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-sun"></i> Light</span><span class="current-value" id="comp-light">-- lux</span><span>Ideal: <span class="ideal-value" id="ideal-light">-- lux</span></span><span id="light-status-badge" class="status-badge">--</span></div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-container"><div class="chart-title">Temperature (°C)</div><canvas id="tempChart"></canvas></div>
+                <div class="chart-container"><div class="chart-title">Soil Moisture (%)</div><canvas id="soilChart"></canvas></div>
+            </div>
+            <div class="ai-analysis"><h4>Detailed Analysis</h4><div id="analysis-text">Select a crop first</div></div>
+        </section>
+
+        <!-- Control & Camera Section -->
+        <section id="controls" class="content-section">
+            <div class="section-header"><h2><i class="fas fa-microchip"></i> Control & Camera</h2></div>
+            
+            <div class="card" style="background: #f8fff8; text-align: center;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                    <span><i class="fas fa-cog"></i> Current Mode:</span>
+                    <span id="mode-badge" class="mode-indicator mode-auto"><i class="fas fa-robot"></i> Auto</span>
+                    <button id="toggle-mode-real" class="btn btn-warning"><i class="fas fa-exchange-alt"></i> Switch to Manual</button>
+                </div>
+                <p id="mode-description" style="font-size: 0.7rem; margin-top: 8px; color: #666;">Auto mode: AI controls devices automatically</p>
+            </div>
+
+            <div class="controls-grid">
+                <div class="control-card"><h4><i class="fas fa-tint"></i> Water Pump</h4><div class="control-status status-off" id="ctrl-pump">OFF</div><div><button id="ctrl-pump-on" class="btn btn-success">ON</button> <button id="ctrl-pump-off" class="btn btn-danger">OFF</button></div><div id="pump-warning" style="font-size:0.6rem; margin-top:5px; color:#e63946; display:none;">⚠️ Water level too low!</div></div>
+                <div class="control-card"><h4><i class="fas fa-fan"></i> Ventilation Fan</h4><div class="control-status status-off" id="ctrl-fan">OFF</div><div><button id="ctrl-fan-on" class="btn btn-success">ON</button> <button id="ctrl-fan-off" class="btn btn-danger">OFF</button></div></div>
+                <div class="control-card"><h4><i class="fas fa-lightbulb"></i> Grow Light</h4><div class="control-status status-off" id="ctrl-light">OFF</div><div><button id="ctrl-light-on" class="btn btn-success">ON</button> <button id="ctrl-light-off" class="btn btn-danger">OFF</button></div></div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <h3><i class="fas fa-camera"></i> ESP32-CAM Surveillance</h3>
+                    <button id="manual-capture" class="btn btn-primary"><i class="fas fa-camera"></i> Capture</button>
+                </div>
+                <div style="text-align:center; margin-bottom: 15px;">
+                    <div id="camera-preview">
+                        <i class="fas fa-image" style="font-size: 2.5rem; color:#ccc;"></i>
+                        <p style="font-size:0.7rem">Latest Image</p>
+                        <img id="latest-image" src="" style="max-width:100%; max-height:250px; border-radius:10px; display:none;">
+                    </div>
+                </div>
+                <div>
+                    <h4 style="font-size:0.85rem; margin-bottom: 8px;">Image Gallery</h4>
+                    <div id="image-gallery" class="image-gallery"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Log Section -->
+        <section id="ailog" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-brain"></i> AI Learning Log</h2>
+                <button id="clear-log-btn" class="btn btn-danger"><i class="fas fa-trash"></i> Clear All</button>
+            </div>
+            <div class="card">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Time</th><th>Plant</th><th>Soil</th><th>Temp</th><th>Humidity</th><th>Light</th><th>Action</th></tr></thead>
+                        <tbody id="ai-log-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>🌱 HakimGrow | Smart Farm AI | Real-time Live Updates | ESP8266 + ESP32-CAM</p>
+    </footer>
+</div>
+
+<div id="toast" class="toast"><i class="fas fa-info-circle"></i><span id="toast-msg"></span></div>
+
+<div id="plant-modal" class="modal">
+    <div class="modal-content">
+        <h3 style="margin-bottom: 15px;"><i class="fas fa-seedling"></i> Add New Plant</h3>
+        <form id="add-plant-form">
+            <div class="form-group"><label>Plant Name *</label><input type="text" id="plant-name" class="form-control" required></div>
+            <div class="form-row">
+                <div class="form-group"><label>Ideal Soil Moisture (%)</label><input type="number" id="ideal-soil-val" class="form-control" value="50"></div>
+                <div class="form-group"><label>Ideal Temperature (°C)</label><input type="number" id="ideal-temp-val" class="form-control" value="25"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Ideal Air Humidity (%)</label><input type="number" id="ideal-hum-val" class="form-control" value="60"></div>
+                <div class="form-group"><label>Ideal Light (lux)</label><input type="number" id="ideal-light-val" class="form-control" value="500"></div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" id="close-modal" class="btn btn-outline">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ==================== Global Variables ====================
+    let plants = [];
+    let currentPlantId = null;
+    let currentPlant = null;
+    let sensorData = { soil: 48, temp: 26, humidity: 62, light: 380, water: 75 };
+    let autoMode = true;
+    let pumpState = false;
+    let fanState = false;
+    let lightState = false;
+    let tempChart = null;
+    let soilChart = null;
+    let tempData = [];
+    let soilData = [];
+    let timeLabels = [];
+    let currentWaterLevel = 100;
+
+    // ==================== Utilities ====================
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const span = document.getElementById('toast-msg');
+        span.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const timeElem = document.getElementById('live-clock');
+        if(timeElem) timeElem.innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleTimeString()}`;
+    }
+    setInterval(updateClock, 1000);
+
+    function updateLastUpdateTime() {
+        const now = new Date();
+        document.getElementById('last-update-time').innerHTML = `<i class="fas fa-sync-alt fa-fw"></i> Last update: ${now.toLocaleTimeString()} <i class="fas fa-circle" style="color:#2d6a4f; font-size:8px; margin-left:5px;"></i> LIVE`;
+    }
+
+    function animateCard(cardId) {
+        const card = document.getElementById(cardId);
+        if(card) {
+            card.classList.add('updated');
+            setTimeout(() => card.classList.remove('updated'), 300);
+        }
+    }
+
+    // ==================== Charts ====================
+    function initCharts() {
+        const tempCtx = document.getElementById('tempChart');
+        const soilCtx = document.getElementById('soilChart');
+        
+        if(tempCtx && !tempChart) {
+            tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Temperature °C', data: [], borderColor: '#e63946', backgroundColor: 'rgba(230,57,70,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+        
+        if(soilCtx && !soilChart) {
+            soilChart = new Chart(soilCtx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: 'Soil Moisture %', data: [], borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+        }
+    }
+
+    function updateCharts() {
+        if(!tempChart && !soilChart) initCharts();
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        timeLabels.push(now);
+        tempData.push(sensorData.temp);
+        soilData.push(sensorData.soil);
+        if(timeLabels.length > 20) { timeLabels.shift(); tempData.shift(); soilData.shift(); }
+        if(tempChart) { tempChart.data.labels = [...timeLabels]; tempChart.data.datasets[0].data = [...tempData]; tempChart.update('none'); }
+        if(soilChart) { soilChart.data.labels = [...timeLabels]; soilChart.data.datasets[0].data = [...soilData]; soilChart.update('none'); }
+    }
+
+    // ==================== Pump Button Protection ====================
+    function updatePumpButtonsState() {
+        const isWaterLow = currentWaterLevel < 20;
+        const pumpButtons = ['quick-pump', 'ctrl-pump-on'];
+        const pumpWarning = document.getElementById('pump-warning');
+        const waterWarningDiv = document.getElementById('water-warning');
+        
+        pumpButtons.forEach(btnId => {
+            const btn = document.getElementById(btnId);
+            if(btn) {
+                if(isWaterLow) {
+                    btn.disabled = true;
+                    btn.title = "Cannot start pump - Water level too low!";
+                    btn.style.opacity = '0.5';
+                } else {
+                    btn.disabled = autoMode;
+                    btn.title = autoMode ? "Auto mode: buttons disabled" : "";
+                    btn.style.opacity = autoMode ? '0.5' : '1';
+                }
+            }
+        });
+        
+        if(pumpWarning) pumpWarning.style.display = isWaterLow ? 'block' : 'none';
+        if(waterWarningDiv) waterWarningDiv.style.display = isWaterLow ? 'block' : 'none';
+    }
+
+    // ==================== Real-time Firebase Listeners ====================
+    function setupRealtimeListeners() {
+        // Test connection first
+        database.ref('.info/connected').on('value', (snap) => {
+            if(snap.val() === true) {
+                console.log("✅ Connected to Firebase");
+                document.getElementById('error-msg').style.display = 'none';
+            } else {
+                console.log("❌ Disconnected from Firebase");
+                document.getElementById('error-msg').innerHTML = '⚠️ Disconnected from Firebase. Check your internet connection.';
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        });
+        
+        // Soil moisture
+        database.ref('sensors/latest/soil_moisture').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const val = snapshot.val();
+                sensorData.soil = val;
+                document.getElementById('soil-val').innerHTML = Math.round(val) + '%';
+                document.getElementById('comp-soil').innerHTML = `<strong>${Math.round(val)}%</strong>`;
+                animateCard('card-soil');
+                updateComparison();
+                updateCharts();
+                updateLastUpdateTime();
+                console.log("Soil updated:", val);
+            } else {
+                console.log("No soil moisture data");
+            }
+        });
+        
+        // Temperature
+        database.ref('sensors/latest/temperature').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const val = snapshot.val();
+                sensorData.temp = val;
+                document.getElementById('temp-val').innerHTML = val.toFixed(1) + '°C';
+                document.getElementById('comp-temp').innerHTML = `<strong>${val.toFixed(1)}°C</strong>`;
+                animateCard('card-temp');
+                updateComparison();
+                updateCharts();
+                console.log("Temp updated:", val);
+            }
+        });
+        
+        // Humidity
+        database.ref('sensors/latest/humidity').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const val = snapshot.val();
+                sensorData.humidity = val;
+                document.getElementById('hum-val').innerHTML = Math.round(val) + '%';
+                document.getElementById('comp-hum').innerHTML = `<strong>${Math.round(val)}%</strong>`;
+                animateCard('card-hum');
+                updateComparison();
+            }
+        });
+        
+        // Light
+        database.ref('sensors/latest/light').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const val = snapshot.val();
+                sensorData.light = val;
+                document.getElementById('light-val').innerHTML = Math.round(val) + ' lux';
+                document.getElementById('comp-light').innerHTML = `<strong>${Math.round(val)} lux</strong>`;
+                animateCard('card-light');
+                updateComparison();
+            }
+        });
+        
+        // Water level
+        database.ref('sensors/latest/water_level').on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const val = snapshot.val();
+                sensorData.water = val;
+                currentWaterLevel = val;
+                document.getElementById('water-val').innerHTML = Math.round(val) + '%';
+                animateCard('card-water');
+                updatePumpButtonsState();
+                updateComparison();
+                console.log("Water level updated:", val);
+            }
+        });
+        
+        // Device states
+        database.ref('devices/pump').on('value', (snap) => { if(snap.exists()) { pumpState = snap.val() === true; updateDeviceUI(); } });
+        database.ref('devices/fan').on('value', (snap) => { if(snap.exists()) { fanState = snap.val() === true; updateDeviceUI(); } });
+        database.ref('devices/light').on('value', (snap) => { if(snap.exists()) { lightState = snap.val() === true; updateDeviceUI(); } });
+        database.ref('system/mode').on('value', (snap) => { if(snap.exists()) { autoMode = snap.val() === 'AUTO'; updateModeUI(); updatePumpButtonsState(); } });
+        
+        // Camera
+        database.ref('camera/latestImageUrl').on('value', (snap) => {
+            if(snap.exists()) {
+                const imgUrl = snap.val();
+                const imgElement = document.getElementById('latest-image');
+                if(imgElement && imgUrl) {
+                    imgElement.src = imgUrl;
+                    imgElement.style.display = 'block';
+                    showToast('📸 New image received!');
+                    loadImageGallery();
+                }
+            }
+        });
+        
+        loadImageGallery();
+        setInterval(loadImageGallery, 30000);
+    }
+
+    // ==================== Image Gallery ====================
+    async function loadImageGallery() {
+        const snapshot = await database.ref('camera/gallery').once('value');
+        const gallery = document.getElementById('image-gallery');
+        if(!gallery) return;
+        gallery.innerHTML = '';
+        
+        if(snapshot.exists()) {
+            const images = snapshot.val();
+            const imageList = Object.entries(images).reverse().slice(0, 12);
+            
+            for(let [key, imgData] of imageList) {
+                if(imgData && imgData.url) {
+                    const div = document.createElement('div');
+                    div.className = 'gallery-item';
+                    div.innerHTML = `<img src="${imgData.url}" style="width:100%; height:100px; object-fit:cover;"><div class="gallery-info">${new Date(imgData.timestamp * 1000).toLocaleTimeString()}</div>`;
+                    div.onclick = () => {
+                        const modal = document.createElement('div');
+                        modal.className = 'modal';
+                        modal.style.display = 'flex';
+                        modal.innerHTML = `<div class="modal-content"><img src="${imgData.url}" style="width:100%"><button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="this.parentElement.parentElement.remove()">Close</button></div>`;
+                        document.body.appendChild(modal);
+                    };
+                    gallery.appendChild(div);
+                }
+            }
+        }
+        
+        if(gallery.innerHTML === '') gallery.innerHTML = '<p style="text-align:center">No images yet</p>';
+    }
+
+    // ==================== Send Capture Command ====================
+    async function captureImage() {
+        showToast('📸 Sending capture command to ESP32-CAM...');
+        try {
+            await database.ref('commands/esp32cam').set({
+                action: 'capture',
+                timestamp: Date.now(),
+                processed: false
+            });
+            showToast('✅ Command sent, waiting for image...');
+            setTimeout(() => {
+                database.ref('camera/latestImageUrl').once('value').then((snap) => {
+                    if(snap.exists()) {
+                        document.getElementById('latest-image').src = snap.val();
+                        document.getElementById('latest-image').style.display = 'block';
+                        showToast('✅ New image captured!');
+                    }
+                });
+            }, 5000);
+        } catch(e) {
+            showToast('❌ Failed: ' + e.message);
+        }
+    }
+
+    // ==================== Control Functions ====================
+    async function controlDevice(device, turnOn) {
+        if(autoMode) {
+            showToast('Manual control not available in auto mode');
+            return;
+        }
+        
+        if(device === 'pump' && turnOn === true) {
+            if(currentWaterLevel < 20) {
+                showToast('❌ Cannot start pump! Water level is too low (' + currentWaterLevel + '%)');
+                return;
+            }
+        }
+        
+        if(device === 'pump' && pumpState !== turnOn) {
+            pumpState = turnOn;
+            await database.ref('devices/pump').set(turnOn);
+            await database.ref('commands/esp8266').set({ device: 'pump', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
+            showToast(turnOn ? '✅ Pump ON' : '⛔ Pump OFF');
+        }
+        else if(device === 'fan' && fanState !== turnOn) {
+            fanState = turnOn;
+            await database.ref('devices/fan').set(turnOn);
+            await database.ref('commands/esp8266').set({ device: 'fan', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
+            showToast(turnOn ? '✅ Fan ON' : '⛔ Fan OFF');
+        }
+        else if(device === 'light' && lightState !== turnOn) {
+            lightState = turnOn;
+            await database.ref('devices/light').set(turnOn);
+            await database.ref('commands/esp8266').set({ device: 'light', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
+            showToast(turnOn ? '✅ Light ON' : '⛔ Light OFF');
+        }
+        updateDeviceUI();
+    }
+
+    async function toggleSystemMode() {
+        autoMode = !autoMode;
+        await database.ref('system/mode').set(autoMode ? 'AUTO' : 'MANUAL');
+        await database.ref('commands/esp8266').set({ device: 'mode', action: autoMode ? 'AUTO' : 'MANUAL', timestamp: Date.now() });
+        showToast(`Switched to ${autoMode ? 'Auto' : 'Manual'} mode`);
+        updateModeUI();
+        updatePumpButtonsState();
+    }
+
+    // ==================== UI Updates ====================
+    function updateDeviceUI() {
+        const pumpDiv = document.getElementById('ctrl-pump');
+        if(pumpDiv) { pumpDiv.innerHTML = pumpState ? 'ON' : 'OFF'; pumpDiv.className = `control-status ${pumpState ? 'status-on' : 'status-off'}`; }
+        const fanDiv = document.getElementById('ctrl-fan');
+        if(fanDiv) { fanDiv.innerHTML = fanState ? 'ON' : 'OFF'; fanDiv.className = `control-status ${fanState ? 'status-on' : 'status-off'}`; }
+        const lightDiv = document.getElementById('ctrl-light');
+        if(lightDiv) { lightDiv.innerHTML = lightState ? 'ON' : 'OFF'; lightDiv.className = `control-status ${lightState ? 'status-on' : 'status-off'}`; }
+    }
+
+    function updateComparison() {
+        if(!currentPlant) { document.getElementById('analysis-text').innerHTML = 'Select a crop first'; return; }
+        
+        const idealSoil = currentPlant.idealSoil || 50;
+        const idealTemp = currentPlant.idealTemp || 25;
+        const idealHum = currentPlant.idealHumidity || 60;
+        const idealLight = currentPlant.idealLight || 500;
+
+        document.getElementById('ideal-soil').innerText = idealSoil;
+        document.getElementById('ideal-temp').innerText = idealTemp;
+        document.getElementById('ideal-hum').innerText = idealHum;
+        document.getElementById('ideal-light').innerText = idealLight;
+
+        const soilDiff = Math.abs(sensorData.soil - idealSoil);
+        const tempDiff = Math.abs(sensorData.temp - idealTemp);
+        const lightDiff = Math.abs(sensorData.light - idealLight);
+
+        let analysis = `🌱 Analysis for ${currentPlant.name}:<br>`;
+        if(sensorData.soil < idealSoil - 8) analysis += `⚠️ Soil moisture is low (${Math.round(sensorData.soil)}%) → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
+        if(sensorData.temp > idealTemp + 5) analysis += `🔥 Temperature is high (${sensorData.temp.toFixed(1)}°C) → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
+        if(sensorData.light < idealLight - 150) analysis += `💡 Light is low → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
+        if(currentWaterLevel < 20) analysis += `<br>⚠️ CRITICAL: Water level is LOW (${currentWaterLevel}%). Pump is DISABLED!<br>`;
+
+        let healthScore = 100 - Math.min(30, soilDiff/2) - Math.min(25, tempDiff*2) - Math.min(25, lightDiff/20);
+        healthScore = Math.max(0, Math.min(100, healthScore));
+        let healthText = healthScore >= 70 ? 'Excellent ✅' : (healthScore >= 50 ? 'Moderate ⚠️' : 'Poor ❌');
+        analysis += `<br>📊 Plant Health: ${Math.round(healthScore)}% (${healthText})`;
+        document.getElementById('analysis-text').innerHTML = analysis;
+        
+        let recText = '';
+        if(sensorData.soil < idealSoil - 8) recText += '⚡ Low soil moisture ';
+        if(sensorData.temp > idealTemp + 5) recText += '🌡️ High temperature ';
+        if(sensorData.light < idealLight - 150) recText += '💡 Low light ';
+        if(currentWaterLevel < 20) recText = '⚠️ WATER LEVEL LOW - Refill tank!';
+        document.getElementById('ai-rec-text').innerHTML = recText || 'All conditions are good';
+        
+        document.getElementById('health-status').innerHTML = healthScore >= 70 ? '<i class="fas fa-check-circle"></i> Excellent ✅' : (healthScore >= 50 ? '<i class="fas fa-exclamation-triangle"></i> Moderate ⚠️' : '<i class="fas fa-times-circle"></i> Poor ❌');
+        
+        document.getElementById('soil-status-badge').innerHTML = soilDiff <= 10 ? '<span class="status-badge status-good">Ideal</span>' : (soilDiff <= 20 ? '<span class="status-badge status-warning">Close</span>' : '<span class="status-badge status-danger">Outside</span>');
+        document.getElementById('temp-status-badge').innerHTML = tempDiff <= 3 ? '<span class="status-badge status-good">Ideal</span>' : (tempDiff <= 7 ? '<span class="status-badge status-warning">Warning</span>' : '<span class="status-badge status-danger">Critical</span>');
+        document.getElementById('light-status-badge').innerHTML = lightDiff <= 200 ? '<span class="status-badge status-good">Good</span>' : '<span class="status-badge status-warning">Low</span>';
+    }
+
+    function updateModeUI() {
+        const modeBadge = document.getElementById('mode-badge');
+        const toggleBtn = document.getElementById('toggle-mode-real');
+        
+        if(autoMode) {
+            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-robot"></i> Auto`;
+            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> Switch to Manual`;
+            document.getElementById('mode-description').innerHTML = '⚠️ Auto mode: AI controls devices automatically';
+        } else {
+            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-hand-paper"></i> Manual`;
+            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> Switch to Auto`;
+            document.getElementById('mode-description').innerHTML = '✅ Manual mode: you can control devices manually';
+        }
+        
+        const buttons = ['ctrl-pump-on', 'ctrl-pump-off', 'ctrl-fan-on', 'ctrl-fan-off', 'ctrl-light-on', 'ctrl-light-off', 'quick-pump', 'quick-fan-on', 'quick-fan-off', 'quick-light-on', 'quick-light-off'];
+        buttons.forEach(id => { const btn = document.getElementById(id); if(btn && id !== 'quick-pump' && id !== 'ctrl-pump-on') { btn.disabled = autoMode; btn.style.opacity = autoMode ? '0.5' : '1'; } });
+        updatePumpButtonsState();
+    }
+
+    // ==================== Plants Functions ====================
+    async function loadPlants() {
+        try {
+            const snapshot = await db.collection('plants').orderBy('name').get();
+            plants = [];
+            snapshot.forEach(doc => plants.push({ id: doc.id, ...doc.data() }));
+            renderPlantsTable();
+            renderPlantSelect();
+        } catch(e) {
+            console.log("Firestore error:", e);
+            document.getElementById('error-msg').innerHTML = '⚠️ Firestore error: ' + e.message;
+            document.getElementById('error-msg').style.display = 'block';
+        }
+    }
+
+    function renderPlantsTable() {
+        const tbody = document.getElementById('plants-body');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        plants.forEach((p, idx) => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${idx+1}</td>
+                <td><i class="fas fa-leaf"></i> ${p.name}</td>
+                <td>${p.idealSoil || 50}%</td>
+                <td>${p.idealTemp || 25}°C</td>
+                <td>${p.idealHumidity || 60}%</td>
+                <td>${p.idealLight || 500} lux</td>
+                <td><button class="delete-plant btn btn-outline" data-id="${p.id}"><i class="fas fa-trash"></i> Delete</button></td>
+            `;
+        });
+        document.querySelectorAll('.delete-plant').forEach(btn => btn.addEventListener('click', () => deletePlant(btn.dataset.id)));
+    }
+
+    function renderPlantSelect() {
+        const select = document.getElementById('current-plant-select');
+        if(!select) return;
+        select.innerHTML = '<option value="">-- Select Crop --</option>';
+        plants.forEach(p => select.innerHTML += `<option value="${p.id}">🌱 ${p.name}</option>`);
+        const saved = localStorage.getItem('hakimgrow_currentPlant');
+        if(saved) { select.value = saved; currentPlantId = saved; currentPlant = plants.find(p => p.id === currentPlantId); updateComparison(); updateModeUI(); }
+        select.addEventListener('change', (e) => {
+            currentPlantId = e.target.value;
+            localStorage.setItem('hakimgrow_currentPlant', currentPlantId);
+            currentPlant = plants.find(p => p.id === currentPlantId);
+            updateComparison();
+            updateModeUI();
+            showToast(`Selected ${currentPlant?.name || ''}`);
+        });
+    }
+
+    async function addPlant(name, idealSoil, idealTemp, idealHumidity, idealLight) {
+        await db.collection('plants').add({ name, idealSoil: Number(idealSoil), idealTemp: Number(idealTemp), idealHumidity: Number(idealHumidity), idealLight: Number(idealLight), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        showToast(`Added ${name}`);
+        loadPlants();
+    }
+
+    async function deletePlant(id) {
+        if(confirm('Delete this plant?')) {
+            await db.collection('plants').doc(id).delete();
+            if(currentPlantId === id) { currentPlantId = null; currentPlant = null; localStorage.removeItem('hakimgrow_currentPlant'); }
+            loadPlants();
+            showToast('Plant deleted');
+        }
+    }
+
+    // ==================== AI Log Functions ====================
+    async function loadAILog() {
+        try {
+            const snapshot = await db.collection('ai_logs').orderBy('timestamp', 'desc').limit(30).get();
+            const tbody = document.getElementById('ai-log-body');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            snapshot.forEach(doc => {
+                const d = doc.data();
+                let time = '--';
+                if(d.timestamp?.toDate) time = d.timestamp.toDate().toLocaleString();
+                tbody.innerHTML += `<tr><td>${time}</td><td>${d.plantName||'--'}</td><td>${d.soil}%</td><td>${d.temp}°C</td><td>${d.humidity}%</td><td>${d.light} lux</td><td>${d.action}</td></tr>`;
+            });
+            if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="7">No logs yet</td></tr>';
+        } catch(e) {
+            console.log("AI Log error:", e);
+        }
+    }
+
+    async function clearAllLogs() {
+        if(confirm('Clear all AI logs?')) {
+            const snapshot = await db.collection('ai_logs').get();
+            const batch = db.batch();
+            snapshot.forEach(doc => batch.delete(doc.ref));
+            await batch.commit();
+            showToast('Logs cleared');
+            loadAILog();
+        }
+    }
+
+    // ==================== Event Listeners ====================
+    function setupEventListeners() {
+        document.getElementById('open-add-plant')?.addEventListener('click', () => document.getElementById('plant-modal').style.display = 'flex');
+        document.getElementById('close-modal')?.addEventListener('click', () => document.getElementById('plant-modal').style.display = 'none');
+        document.getElementById('add-plant-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            addPlant(document.getElementById('plant-name').value, document.getElementById('ideal-soil-val').value,
+                document.getElementById('ideal-temp-val').value, document.getElementById('ideal-hum-val').value,
+                document.getElementById('ideal-light-val').value);
+            document.getElementById('plant-modal').style.display = 'none';
+            e.target.reset();
+        });
+        
+        document.getElementById('manual-capture')?.addEventListener('click', captureImage);
+        
+        document.getElementById('quick-pump')?.addEventListener('click', () => controlDevice('pump', true));
+        document.getElementById('quick-fan-on')?.addEventListener('click', () => controlDevice('fan', true));
+        document.getElementById('quick-fan-off')?.addEventListener('click', () => controlDevice('fan', false));
+        document.getElementById('quick-light-on')?.addEventListener('click', () => controlDevice('light', true));
+        document.getElementById('quick-light-off')?.addEventListener('click', () => controlDevice('light', false));
+        
+        document.getElementById('ctrl-pump-on')?.addEventListener('click', () => controlDevice('pump', true));
+        document.getElementById('ctrl-pump-off')?.addEventListener('click', () => controlDevice('pump', false));
+        document.getElementById('ctrl-fan-on')?.addEventListener('click', () => controlDevice('fan', true));
+        document.getElementById('ctrl-fan-off')?.addEventListener('click', () => controlDevice('fan', false));
+        document.getElementById('ctrl-light-on')?.addEventListener('click', () => controlDevice('light', true));
+        document.getElementById('ctrl-light-off')?.addEventListener('click', () => controlDevice('light', false));
+        
+        document.getElementById('toggle-mode-real')?.addEventListener('click', toggleSystemMode);
+        document.getElementById('clear-log-btn')?.addEventListener('click', clearAllLogs);
+        
+        document.querySelectorAll('.nav-tabs a').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.nav-tabs a').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const sectionId = tab.getAttribute('data-section');
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+    }
+
+    // ==================== Init App ====================
+    function initApp() {
+        initCharts();
+        loadPlants();
+        loadAILog();
+        setupRealtimeListeners();
+        setupEventListeners();
+        showToast('System ready - Live updates active');
+    }
+    
+    initApp();
+</script>
+</body>
+</html>
