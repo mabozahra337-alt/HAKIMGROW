@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
@@ -80,10 +80,10 @@
         .gallery-info { padding: 5px; font-size: 9px; text-align: center; }
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.7rem; min-width: 500px; }
-        th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e8f0e8; }
+        th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid #e8f0e8; }
         th { background: #f0f7f0; font-weight: 700; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; }
-        .modal-content { background: white; border-radius: var(--radius); padding: 20px; max-width: 400px; width: 90%; }
+        .modal-content { background: white; border-radius: var(--radius); padding: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
         .toast { position: fixed; bottom: 20px; right: 20px; background: white; padding: 10px 16px; border-radius: var(--radius); box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1000; display: flex; align-items: center; gap: 10px; transform: translateY(100px); opacity: 0; transition: all 0.3s; max-width: 350px; }
         .toast.show { transform: translateY(0); opacity: 1; }
         .mode-indicator { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
@@ -95,8 +95,10 @@
         .form-control { width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: var(--radius); font-size: 0.8rem; }
         .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
         .form-row .form-group { flex: 1; }
-        .last-update { font-size: 0.65rem; color: #666; margin-top: 5px; text-align: right; }
+        .last-update { font-size: 0.65rem; color: #666; margin-top: 5px; text-align: left; }
         .error-msg { background: #ffebee; color: #c62828; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .chart-title { font-size: 0.8rem; font-weight: bold; margin-bottom: 8px; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -116,8 +118,7 @@
         const database = firebase.database();
         const db = firebase.firestore();
         
-        // No authentication - rules must be public
-        console.log("Firebase initialized - No auth required");
+        console.log("✅ Firebase initialized");
     </script>
 </head>
 <body>
@@ -161,54 +162,54 @@
 
             <div id="error-msg" class="error-msg"></div>
             <div id="water-warning" class="water-warning">
-                ⚠️ WARNING: Water level is LOW! Pump is DISABLED!
+                ⚠️ تحذير: منسوب الماء منخفض جداً! المضخة معطلة!
             </div>
 
             <div class="plant-selector">
-                <div><i class="fas fa-seedling"></i> <strong>Current Crop:</strong></div>
+                <div><i class="fas fa-seedling"></i> <strong>المحصول الحالي:</strong></div>
                 <select id="current-plant-select">
-                    <option value="">-- Select Crop --</option>
+                    <option value="">-- اختر محصول --</option>
                 </select>
-                <div id="plant-status-badge" class="status-badge status-good"><i class="fas fa-check-circle"></i> <span id="health-status">Waiting</span></div>
+                <div id="plant-status-badge" class="status-badge status-good"><i class="fas fa-check-circle"></i> <span id="health-status">في انتظار</span></div>
             </div>
 
             <div class="stats-grid">
-                <div class="stat-card" id="card-soil"><div class="stat-icon soil"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="soil-val">--%</h3><p>Soil Moisture</p></div></div>
-                <div class="stat-card" id="card-temp"><div class="stat-icon temp"><i class="fas fa-thermometer-half"></i></div><div class="stat-info"><h3 id="temp-val">--°C</h3><p>Temperature</p></div></div>
-                <div class="stat-card" id="card-hum"><div class="stat-icon humidity"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="hum-val">--%</h3><p>Air Humidity</p></div></div>
-                <div class="stat-card" id="card-light"><div class="stat-icon light"><i class="fas fa-sun"></i></div><div class="stat-info"><h3 id="light-val">-- lux</h3><p>Light</p></div></div>
-                <div class="stat-card" id="card-water"><div class="stat-icon water"><i class="fas fa-water"></i></div><div class="stat-info"><h3 id="water-val">--%</h3><p>Water Level</p></div></div>
-                <div class="stat-card"><div class="stat-icon ai"><i class="fas fa-brain"></i></div><div class="stat-info"><h3 id="ai-status">Active</h3><p>AI Status</p></div></div>
+                <div class="stat-card" id="card-soil"><div class="stat-icon soil"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="soil-val">--%</h3><p>رطوبة التربة</p></div></div>
+                <div class="stat-card" id="card-temp"><div class="stat-icon temp"><i class="fas fa-thermometer-half"></i></div><div class="stat-info"><h3 id="temp-val">--°C</h3><p>درجة الحرارة</p></div></div>
+                <div class="stat-card" id="card-hum"><div class="stat-icon humidity"><i class="fas fa-tint"></i></div><div class="stat-info"><h3 id="hum-val">--%</h3><p>رطوبة الهواء</p></div></div>
+                <div class="stat-card" id="card-light"><div class="stat-icon light"><i class="fas fa-sun"></i></div><div class="stat-info"><h3 id="light-val">-- lux</h3><p>الإضاءة</p></div></div>
+                <div class="stat-card" id="card-water"><div class="stat-icon water"><i class="fas fa-water"></i></div><div class="stat-info"><h3 id="water-val">--%</h3><p>منسوب الماء</p></div></div>
+                <div class="stat-card"><div class="stat-icon ai"><i class="fas fa-brain"></i></div><div class="stat-info"><h3 id="ai-status">نشط</h3><p>حالة AI</p></div></div>
             </div>
 
             <div class="card">
-                <div class="card-header"><h3><i class="fas fa-bolt"></i> Quick Actions</h3></div>
+                <div class="card-header"><h3><i class="fas fa-bolt"></i> إجراءات سريعة</h3></div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button id="quick-pump" class="btn btn-success"><i class="fas fa-tint"></i> Irrigate Now</button>
-                    <button id="quick-fan-on" class="btn btn-primary"><i class="fas fa-fan"></i> Fan ON</button>
-                    <button id="quick-fan-off" class="btn btn-danger"><i class="fas fa-fan"></i> Fan OFF</button>
-                    <button id="quick-light-on" class="btn btn-warning"><i class="fas fa-lightbulb"></i> Light ON</button>
-                    <button id="quick-light-off" class="btn btn-danger"><i class="fas fa-lightbulb"></i> Light OFF</button>
+                    <button id="quick-pump" class="btn btn-success"><i class="fas fa-tint"></i> ري الآن</button>
+                    <button id="quick-fan-on" class="btn btn-primary"><i class="fas fa-fan"></i> تشغيل المروحة</button>
+                    <button id="quick-fan-off" class="btn btn-danger"><i class="fas fa-fan"></i> إيقاف المروحة</button>
+                    <button id="quick-light-on" class="btn btn-warning"><i class="fas fa-lightbulb"></i> تشغيل الإضاءة</button>
+                    <button id="quick-light-off" class="btn btn-danger"><i class="fas fa-lightbulb"></i> إيقاف الإضاءة</button>
                 </div>
             </div>
 
             <div class="ai-analysis" id="ai-recommendation">
-                <i class="fas fa-robot"></i> <strong>AI Recommendation:</strong>
-                <span id="ai-rec-text">Select a crop first</span>
+                <i class="fas fa-robot"></i> <strong>توصية AI:</strong>
+                <span id="ai-rec-text">اختر محصولاً أولاً</span>
             </div>
-            <div class="last-update" id="last-update-time"><i class="fas fa-sync-alt fa-fw"></i> Waiting for data...</div>
+            <div class="last-update" id="last-update-time"><i class="fas fa-sync-alt fa-fw"></i> في انتظار البيانات...</div>
         </section>
 
         <!-- Seed Bank Section -->
         <section id="seedbank" class="content-section">
             <div class="section-header">
-                <h2><i class="fas fa-database"></i> Seed Bank</h2>
-                <button id="open-add-plant" class="btn btn-primary"><i class="fas fa-plus"></i> Add Plant</button>
+                <h2><i class="fas fa-database"></i> بنك البذور</h2>
+                <button id="open-add-plant" class="btn btn-primary"><i class="fas fa-plus"></i> إضافة نبات</button>
             </div>
             <div class="card">
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>#</th><th>Name</th><th>Soil Ideal</th><th>Temp Ideal</th><th>Humidity Ideal</th><th>Light Ideal</th><th>Actions</th></tr></thead>
+                        <thead><tr><th>#</th><th>الاسم</th><th>رطوبة التربة المثالية</th><th>درجة الحرارة المثالية</th><th>رطوبة الهواء المثالية</th><th>الإضاءة المثالية</th><th>إجراءات</th></tr></thead>
                         <tbody id="plants-body"></tbody>
                     </table>
                 </div>
@@ -218,54 +219,53 @@
         <!-- Analytics Section -->
         <section id="analysis" class="content-section">
             <div class="section-header">
-                <h2><i class="fas fa-chart-pie"></i> Analytics & Charts</h2>
+                <h2><i class="fas fa-chart-pie"></i> التحليلات والرسوم البيانية</h2>
             </div>
             <div class="comparison-card">
-                <div class="comparison-row"><span><i class="fas fa-tint"></i> Soil Moisture</span><span class="current-value" id="comp-soil">--%</span><span>Ideal: <span class="ideal-value" id="ideal-soil">--%</span></span><span id="soil-status-badge" class="status-badge">--</span></div>
-                <div class="comparison-row"><span><i class="fas fa-thermometer-half"></i> Temperature</span><span class="current-value" id="comp-temp">--°C</span><span>Ideal: <span class="ideal-value" id="ideal-temp">--°C</span></span><span id="temp-status-badge" class="status-badge">--</span></div>
-                <div class="comparison-row"><span><i class="fas fa-tint"></i> Air Humidity</span><span class="current-value" id="comp-hum">--%</span><span>Ideal: <span class="ideal-value" id="ideal-hum">--%</span></span><span id="hum-status-badge" class="status-badge">--</span></div>
-                <div class="comparison-row"><span><i class="fas fa-sun"></i> Light</span><span class="current-value" id="comp-light">-- lux</span><span>Ideal: <span class="ideal-value" id="ideal-light">-- lux</span></span><span id="light-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-tint"></i> رطوبة التربة</span><span class="current-value" id="comp-soil">--%</span><span>المثالية: <span class="ideal-value" id="ideal-soil">--%</span></span><span id="soil-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-thermometer-half"></i> درجة الحرارة</span><span class="current-value" id="comp-temp">--°C</span><span>المثالية: <span class="ideal-value" id="ideal-temp">--°C</span></span><span id="temp-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-tint"></i> رطوبة الهواء</span><span class="current-value" id="comp-hum">--%</span><span>المثالية: <span class="ideal-value" id="ideal-hum">--%</span></span><span id="hum-status-badge" class="status-badge">--</span></div>
+                <div class="comparison-row"><span><i class="fas fa-sun"></i> الإضاءة</span><span class="current-value" id="comp-light">-- lux</span><span>المثالية: <span class="ideal-value" id="ideal-light">-- lux</span></span><span id="light-status-badge" class="status-badge">--</span></div>
             </div>
             <div class="charts-row">
-                <div class="chart-container"><div class="chart-title">Temperature (°C)</div><canvas id="tempChart"></canvas></div>
-                <div class="chart-container"><div class="chart-title">Soil Moisture (%)</div><canvas id="soilChart"></canvas></div>
+                <div class="chart-container"><div class="chart-title">درجة الحرارة (°C)</div><canvas id="tempChart"></canvas></div>
+                <div class="chart-container"><div class="chart-title">رطوبة التربة (%)</div><canvas id="soilChart"></canvas></div>
             </div>
-            <div class="ai-analysis"><h4>Detailed Analysis</h4><div id="analysis-text">Select a crop first</div></div>
+            <div class="ai-analysis"><h4>تحليل مفصل</h4><div id="analysis-text">اختر محصولاً أولاً</div></div>
         </section>
 
         <!-- Control & Camera Section -->
         <section id="controls" class="content-section">
-            <div class="section-header"><h2><i class="fas fa-microchip"></i> Control & Camera</h2></div>
+            <div class="section-header"><h2><i class="fas fa-microchip"></i> التحكم والكاميرا</h2></div>
             
             <div class="card" style="background: #f8fff8; text-align: center;">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap;">
-                    <span><i class="fas fa-cog"></i> Current Mode:</span>
-                    <span id="mode-badge" class="mode-indicator mode-auto"><i class="fas fa-robot"></i> Auto</span>
-                    <button id="toggle-mode-real" class="btn btn-warning"><i class="fas fa-exchange-alt"></i> Switch to Manual</button>
+                    <span><i class="fas fa-cog"></i> الوضع الحالي:</span>
+                    <span id="mode-badge" class="mode-indicator mode-auto"><i class="fas fa-robot"></i> تلقائي</span>
+                    <button id="toggle-mode-real" class="btn btn-warning"><i class="fas fa-exchange-alt"></i> تبديل إلى يدوي</button>
                 </div>
-                <p id="mode-description" style="font-size: 0.7rem; margin-top: 8px; color: #666;">Auto mode: AI controls devices automatically</p>
+                <p id="mode-description" style="font-size: 0.7rem; margin-top: 8px; color: #666;">الوضع التلقائي: AI يتحكم في الأجهزة تلقائياً</p>
             </div>
 
             <div class="controls-grid">
-                <div class="control-card"><h4><i class="fas fa-tint"></i> Water Pump</h4><div class="control-status status-off" id="ctrl-pump">OFF</div><div><button id="ctrl-pump-on" class="btn btn-success">ON</button> <button id="ctrl-pump-off" class="btn btn-danger">OFF</button></div><div id="pump-warning" style="font-size:0.6rem; margin-top:5px; color:#e63946; display:none;">⚠️ Water level too low!</div></div>
-                <div class="control-card"><h4><i class="fas fa-fan"></i> Ventilation Fan</h4><div class="control-status status-off" id="ctrl-fan">OFF</div><div><button id="ctrl-fan-on" class="btn btn-success">ON</button> <button id="ctrl-fan-off" class="btn btn-danger">OFF</button></div></div>
-                <div class="control-card"><h4><i class="fas fa-lightbulb"></i> Grow Light</h4><div class="control-status status-off" id="ctrl-light">OFF</div><div><button id="ctrl-light-on" class="btn btn-success">ON</button> <button id="ctrl-light-off" class="btn btn-danger">OFF</button></div></div>
+                <div class="control-card"><h4><i class="fas fa-tint"></i> مضخة الماء</h4><div class="control-status status-off" id="ctrl-pump">OFF</div><div><button id="ctrl-pump-on" class="btn btn-success">ON</button> <button id="ctrl-pump-off" class="btn btn-danger">OFF</button></div><div id="pump-warning" style="font-size:0.6rem; margin-top:5px; color:#e63946; display:none;">⚠️ منسوب الماء منخفض جداً!</div></div>
+                <div class="control-card"><h4><i class="fas fa-fan"></i> مروحة التهوية</h4><div class="control-status status-off" id="ctrl-fan">OFF</div><div><button id="ctrl-fan-on" class="btn btn-success">ON</button> <button id="ctrl-fan-off" class="btn btn-danger">OFF</button></div></div>
+                <div class="control-card"><h4><i class="fas fa-lightbulb"></i> إضاءة النمو</h4><div class="control-status status-off" id="ctrl-light">OFF</div><div><button id="ctrl-light-on" class="btn btn-success">ON</button> <button id="ctrl-light-off" class="btn btn-danger">OFF</button></div></div>
             </div>
 
             <div class="card" style="margin-top: 20px;">
                 <div class="card-header">
-                    <h3><i class="fas fa-camera"></i> ESP32-CAM Surveillance</h3>
-                    <button id="manual-capture" class="btn btn-primary"><i class="fas fa-camera"></i> Capture</button>
+                    <h3><i class="fas fa-camera"></i> مراقبة ESP32-CAM</h3>
+                    <button id="manual-capture" class="btn btn-primary"><i class="fas fa-camera"></i> التقاط صورة</button>
                 </div>
                 <div style="text-align:center; margin-bottom: 15px;">
                     <div id="camera-preview">
-                        <i class="fas fa-image" style="font-size: 2.5rem; color:#ccc;"></i>
-                        <p style="font-size:0.7rem">Latest Image</p>
-                        <img id="latest-image" src="" style="max-width:100%; max-height:250px; border-radius:10px; display:none;">
+                        <img id="latest-image" src="" style="max-width:100%; max-height:300px; border-radius:10px; display:none;">
+                        <p id="no-image-text" style="font-size:0.7rem; color:#999;">في انتظار أول صورة من الكاميرا...</p>
                     </div>
                 </div>
                 <div>
-                    <h4 style="font-size:0.85rem; margin-bottom: 8px;">Image Gallery</h4>
+                    <h4 style="font-size:0.85rem; margin-bottom: 8px;">معرض الصور</h4>
                     <div id="image-gallery" class="image-gallery"></div>
                 </div>
             </div>
@@ -274,13 +274,13 @@
         <!-- AI Log Section -->
         <section id="ailog" class="content-section">
             <div class="section-header">
-                <h2><i class="fas fa-brain"></i> AI Learning Log</h2>
-                <button id="clear-log-btn" class="btn btn-danger"><i class="fas fa-trash"></i> Clear All</button>
+                <h2><i class="fas fa-brain"></i> سجل تعلم AI</h2>
+                <button id="clear-log-btn" class="btn btn-danger"><i class="fas fa-trash"></i> مسح الكل</button>
             </div>
             <div class="card">
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>Time</th><th>Plant</th><th>Soil</th><th>Temp</th><th>Humidity</th><th>Light</th><th>Action</th></tr></thead>
+                        <thead><tr><th>الوقت</th><th>النبات</th><th>رطوبة التربة</th><th>درجة الحرارة</th><th>رطوبة الهواء</th><th>الإضاءة</th><th>الإجراء</th></tr></thead>
                         <tbody id="ai-log-body"></tbody>
                     </table>
                 </div>
@@ -289,7 +289,7 @@
     </main>
 
     <footer>
-        <p>🌱 HakimGrow | Smart Farm AI | Real-time Live Updates | ESP8266 + ESP32-CAM</p>
+        <p>🌱 HakimGrow | Smart Farm AI | تحديثات مباشرة | ESP8266 + ESP32-CAM</p>
     </footer>
 </div>
 
@@ -297,31 +297,31 @@
 
 <div id="plant-modal" class="modal">
     <div class="modal-content">
-        <h3 style="margin-bottom: 15px;"><i class="fas fa-seedling"></i> Add New Plant</h3>
+        <h3 style="margin-bottom: 15px;"><i class="fas fa-seedling"></i> إضافة نبات جديد</h3>
         <form id="add-plant-form">
-            <div class="form-group"><label>Plant Name *</label><input type="text" id="plant-name" class="form-control" required></div>
+            <div class="form-group"><label>اسم النبات *</label><input type="text" id="plant-name" class="form-control" required></div>
             <div class="form-row">
-                <div class="form-group"><label>Ideal Soil Moisture (%)</label><input type="number" id="ideal-soil-val" class="form-control" value="50"></div>
-                <div class="form-group"><label>Ideal Temperature (°C)</label><input type="number" id="ideal-temp-val" class="form-control" value="25"></div>
+                <div class="form-group"><label>رطوبة التربة المثالية (%)</label><input type="number" id="ideal-soil-val" class="form-control" value="50"></div>
+                <div class="form-group"><label>درجة الحرارة المثالية (°C)</label><input type="number" id="ideal-temp-val" class="form-control" value="25"></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>Ideal Air Humidity (%)</label><input type="number" id="ideal-hum-val" class="form-control" value="60"></div>
-                <div class="form-group"><label>Ideal Light (lux)</label><input type="number" id="ideal-light-val" class="form-control" value="500"></div>
+                <div class="form-group"><label>رطوبة الهواء المثالية (%)</label><input type="number" id="ideal-hum-val" class="form-control" value="60"></div>
+                <div class="form-group"><label>الإضاءة المثالية (lux)</label><input type="number" id="ideal-light-val" class="form-control" value="500"></div>
             </div>
             <div style="display: flex; gap: 10px; margin-top: 20px;">
-                <button type="submit" class="btn btn-primary">Save</button>
-                <button type="button" id="close-modal" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn btn-primary">حفظ</button>
+                <button type="button" id="close-modal" class="btn btn-outline">إلغاء</button>
             </div>
         </form>
     </div>
 </div>
 
 <script>
-    // ==================== Global Variables ====================
+    // ==================== المتغيرات العامة ====================
     let plants = [];
     let currentPlantId = null;
     let currentPlant = null;
-    let sensorData = { soil: 48, temp: 26, humidity: 62, light: 380, water: 75 };
+    let sensorData = { soil: 50, temp: 25, humidity: 60, light: 500, water: 100 };
     let autoMode = true;
     let pumpState = false;
     let fanState = false;
@@ -333,7 +333,7 @@
     let timeLabels = [];
     let currentWaterLevel = 100;
 
-    // ==================== Utilities ====================
+    // ==================== الأدوات المساعدة ====================
     function showToast(msg) {
         const toast = document.getElementById('toast');
         const span = document.getElementById('toast-msg');
@@ -345,13 +345,13 @@
     function updateClock() {
         const now = new Date();
         const timeElem = document.getElementById('live-clock');
-        if(timeElem) timeElem.innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleTimeString()}`;
+        if(timeElem) timeElem.innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleTimeString('ar-EG')}`;
     }
     setInterval(updateClock, 1000);
 
     function updateLastUpdateTime() {
         const now = new Date();
-        document.getElementById('last-update-time').innerHTML = `<i class="fas fa-sync-alt fa-fw"></i> Last update: ${now.toLocaleTimeString()} <i class="fas fa-circle" style="color:#2d6a4f; font-size:8px; margin-left:5px;"></i> LIVE`;
+        document.getElementById('last-update-time').innerHTML = `<i class="fas fa-sync-alt fa-fw"></i> آخر تحديث: ${now.toLocaleTimeString('ar-EG')} <i class="fas fa-circle" style="color:#2d6a4f; font-size:8px; margin-left:5px;"></i> مباشر`;
     }
 
     function animateCard(cardId) {
@@ -362,7 +362,7 @@
         }
     }
 
-    // ==================== Charts ====================
+    // ==================== الرسوم البيانية ====================
     function initCharts() {
         const tempCtx = document.getElementById('tempChart');
         const soilCtx = document.getElementById('soilChart');
@@ -370,7 +370,7 @@
         if(tempCtx && !tempChart) {
             tempChart = new Chart(tempCtx, {
                 type: 'line',
-                data: { labels: [], datasets: [{ label: 'Temperature °C', data: [], borderColor: '#e63946', backgroundColor: 'rgba(230,57,70,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
+                data: { labels: [], datasets: [{ label: 'درجة الحرارة °C', data: [], borderColor: '#e63946', backgroundColor: 'rgba(230,57,70,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
                 options: { responsive: true, maintainAspectRatio: true }
             });
         }
@@ -378,7 +378,7 @@
         if(soilCtx && !soilChart) {
             soilChart = new Chart(soilCtx, {
                 type: 'line',
-                data: { labels: [], datasets: [{ label: 'Soil Moisture %', data: [], borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
+                data: { labels: [], datasets: [{ label: 'رطوبة التربة %', data: [], borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.1)', tension: 0.3, fill: true, pointRadius: 3 }] },
                 options: { responsive: true, maintainAspectRatio: true }
             });
         }
@@ -395,7 +395,7 @@
         if(soilChart) { soilChart.data.labels = [...timeLabels]; soilChart.data.datasets[0].data = [...soilData]; soilChart.update('none'); }
     }
 
-    // ==================== Pump Button Protection ====================
+    // ==================== حماية أزرار المضخة ====================
     function updatePumpButtonsState() {
         const isWaterLow = currentWaterLevel < 20;
         const pumpButtons = ['quick-pump', 'ctrl-pump-on'];
@@ -407,11 +407,11 @@
             if(btn) {
                 if(isWaterLow) {
                     btn.disabled = true;
-                    btn.title = "Cannot start pump - Water level too low!";
+                    btn.title = "لا يمكن تشغيل المضخة - منسوب الماء منخفض جداً!";
                     btn.style.opacity = '0.5';
                 } else {
                     btn.disabled = autoMode;
-                    btn.title = autoMode ? "Auto mode: buttons disabled" : "";
+                    btn.title = autoMode ? "الوضع التلقائي: الأزرار معطلة" : "";
                     btn.style.opacity = autoMode ? '0.5' : '1';
                 }
             }
@@ -421,21 +421,21 @@
         if(waterWarningDiv) waterWarningDiv.style.display = isWaterLow ? 'block' : 'none';
     }
 
-    // ==================== Real-time Firebase Listeners ====================
+    // ==================== مستمعات Firebase في الوقت الفعلي ====================
     function setupRealtimeListeners() {
-        // Test connection first
+        // اختبار الاتصال
         database.ref('.info/connected').on('value', (snap) => {
             if(snap.val() === true) {
-                console.log("✅ Connected to Firebase");
+                console.log("✅ متصل بـ Firebase");
                 document.getElementById('error-msg').style.display = 'none';
             } else {
-                console.log("❌ Disconnected from Firebase");
-                document.getElementById('error-msg').innerHTML = '⚠️ Disconnected from Firebase. Check your internet connection.';
+                console.log("❌ غير متصل بـ Firebase");
+                document.getElementById('error-msg').innerHTML = '⚠️ غير متصل بـ Firebase. تأكد من اتصال الإنترنت.';
                 document.getElementById('error-msg').style.display = 'block';
             }
         });
         
-        // Soil moisture
+        // رطوبة التربة
         database.ref('sensors/latest/soil_moisture').on('value', (snapshot) => {
             if(snapshot.exists()) {
                 const val = snapshot.val();
@@ -446,13 +446,11 @@
                 updateComparison();
                 updateCharts();
                 updateLastUpdateTime();
-                console.log("Soil updated:", val);
-            } else {
-                console.log("No soil moisture data");
+                console.log("✅ تم تحديث رطوبة التربة:", val);
             }
         });
         
-        // Temperature
+        // درجة الحرارة
         database.ref('sensors/latest/temperature').on('value', (snapshot) => {
             if(snapshot.exists()) {
                 const val = snapshot.val();
@@ -462,11 +460,11 @@
                 animateCard('card-temp');
                 updateComparison();
                 updateCharts();
-                console.log("Temp updated:", val);
+                console.log("✅ تم تحديث درجة الحرارة:", val);
             }
         });
         
-        // Humidity
+        // رطوبة الهواء
         database.ref('sensors/latest/humidity').on('value', (snapshot) => {
             if(snapshot.exists()) {
                 const val = snapshot.val();
@@ -475,10 +473,11 @@
                 document.getElementById('comp-hum').innerHTML = `<strong>${Math.round(val)}%</strong>`;
                 animateCard('card-hum');
                 updateComparison();
+                console.log("✅ تم تحديث رطوبة الهواء:", val);
             }
         });
         
-        // Light
+        // الإضاءة
         database.ref('sensors/latest/light').on('value', (snapshot) => {
             if(snapshot.exists()) {
                 const val = snapshot.val();
@@ -487,10 +486,11 @@
                 document.getElementById('comp-light').innerHTML = `<strong>${Math.round(val)} lux</strong>`;
                 animateCard('card-light');
                 updateComparison();
+                console.log("✅ تم تحديث الإضاءة:", val);
             }
         });
         
-        // Water level
+        // منسوب الماء
         database.ref('sensors/latest/water_level').on('value', (snapshot) => {
             if(snapshot.exists()) {
                 const val = snapshot.val();
@@ -500,26 +500,58 @@
                 animateCard('card-water');
                 updatePumpButtonsState();
                 updateComparison();
-                console.log("Water level updated:", val);
+                console.log("✅ تم تحديث منسوب الماء:", val);
             }
         });
         
-        // Device states
-        database.ref('devices/pump').on('value', (snap) => { if(snap.exists()) { pumpState = snap.val() === true; updateDeviceUI(); } });
-        database.ref('devices/fan').on('value', (snap) => { if(snap.exists()) { fanState = snap.val() === true; updateDeviceUI(); } });
-        database.ref('devices/light').on('value', (snap) => { if(snap.exists()) { lightState = snap.val() === true; updateDeviceUI(); } });
-        database.ref('system/mode').on('value', (snap) => { if(snap.exists()) { autoMode = snap.val() === 'AUTO'; updateModeUI(); updatePumpButtonsState(); } });
+        // حالات الأجهزة
+        database.ref('devices/pump').on('value', (snap) => { 
+            if(snap.exists()) { 
+                pumpState = snap.val() === true; 
+                updateDeviceUI(); 
+                console.log("✅ حالة المضخة:", pumpState ? "ON" : "OFF");
+            } 
+        });
         
-        // Camera
+        database.ref('devices/fan').on('value', (snap) => { 
+            if(snap.exists()) { 
+                fanState = snap.val() === true; 
+                updateDeviceUI(); 
+                console.log("✅ حالة المروحة:", fanState ? "ON" : "OFF");
+            } 
+        });
+        
+        database.ref('devices/light').on('value', (snap) => { 
+            if(snap.exists()) { 
+                lightState = snap.val() === true; 
+                updateDeviceUI(); 
+                console.log("✅ حالة الإضاءة:", lightState ? "ON" : "OFF");
+            } 
+        });
+        
+        // وضع النظام
+        database.ref('system/mode').on('value', (snap) => { 
+            if(snap.exists()) { 
+                autoMode = snap.val() === 'AUTO'; 
+                updateModeUI(); 
+                updatePumpButtonsState(); 
+                console.log("✅ وضع النظام:", autoMode ? "تلقائي" : "يدوي");
+            } 
+        });
+        
+        // الكاميرا - أحدث صورة
         database.ref('camera/latestImageUrl').on('value', (snap) => {
             if(snap.exists()) {
                 const imgUrl = snap.val();
                 const imgElement = document.getElementById('latest-image');
-                if(imgElement && imgUrl) {
+                const noImageText = document.getElementById('no-image-text');
+                if(imgElement && imgUrl && imgUrl !== "") {
                     imgElement.src = imgUrl;
                     imgElement.style.display = 'block';
-                    showToast('📸 New image received!');
+                    if(noImageText) noImageText.style.display = 'none';
+                    showToast('📸 تم استلام صورة جديدة!');
                     loadImageGallery();
+                    console.log("✅ تم استلام صورة جديدة:", imgUrl);
                 }
             }
         });
@@ -528,92 +560,93 @@
         setInterval(loadImageGallery, 30000);
     }
 
-    // ==================== Image Gallery ====================
+    // ==================== معرض الصور ====================
     async function loadImageGallery() {
-        const snapshot = await database.ref('camera/gallery').once('value');
-        const gallery = document.getElementById('image-gallery');
-        if(!gallery) return;
-        gallery.innerHTML = '';
-        
-        if(snapshot.exists()) {
-            const images = snapshot.val();
-            const imageList = Object.entries(images).reverse().slice(0, 12);
+        try {
+            const snapshot = await database.ref('camera/gallery').once('value');
+            const gallery = document.getElementById('image-gallery');
+            if(!gallery) return;
+            gallery.innerHTML = '';
             
-            for(let [key, imgData] of imageList) {
-                if(imgData && imgData.url) {
-                    const div = document.createElement('div');
-                    div.className = 'gallery-item';
-                    div.innerHTML = `<img src="${imgData.url}" style="width:100%; height:100px; object-fit:cover;"><div class="gallery-info">${new Date(imgData.timestamp * 1000).toLocaleTimeString()}</div>`;
-                    div.onclick = () => {
-                        const modal = document.createElement('div');
-                        modal.className = 'modal';
-                        modal.style.display = 'flex';
-                        modal.innerHTML = `<div class="modal-content"><img src="${imgData.url}" style="width:100%"><button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="this.parentElement.parentElement.remove()">Close</button></div>`;
-                        document.body.appendChild(modal);
-                    };
-                    gallery.appendChild(div);
+            if(snapshot.exists()) {
+                const images = snapshot.val();
+                const imageList = Object.entries(images).reverse().slice(0, 12);
+                
+                for(let [key, imgData] of imageList) {
+                    if(imgData && imgData.url && imgData.url !== "") {
+                        const div = document.createElement('div');
+                        div.className = 'gallery-item';
+                        div.innerHTML = `<img src="${imgData.url}" style="width:100%; height:100px; object-fit:cover;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23ddd%22/%3E%3Ctext x=%2250%22 y=%2250%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22%3Eخطأ%3C/text%3E%3C/svg%3E';"><div class="gallery-info">${new Date(imgData.timestamp * 1000).toLocaleTimeString('ar-EG')}</div>`;
+                        div.onclick = () => {
+                            const modal = document.createElement('div');
+                            modal.className = 'modal';
+                            modal.style.display = 'flex';
+                            modal.innerHTML = `<div class="modal-content"><img src="${imgData.url}" style="width:100%"><button class="btn btn-outline" style="margin-top:10px" onclick="this.parentElement.parentElement.remove()">إغلاق</button></div>`;
+                            document.body.appendChild(modal);
+                        };
+                        gallery.appendChild(div);
+                    }
                 }
             }
+            
+            if(gallery.innerHTML === '') gallery.innerHTML = '<p style="text-align:center">لا توجد صور بعد</p>';
+        } catch(e) {
+            console.log("خطأ في تحميل المعرض:", e);
         }
-        
-        if(gallery.innerHTML === '') gallery.innerHTML = '<p style="text-align:center">No images yet</p>';
     }
 
-    // ==================== Send Capture Command ====================
+    // ==================== إرسال أمر التقاط الصورة ====================
     async function captureImage() {
-        showToast('📸 Sending capture command to ESP32-CAM...');
+        showToast('📸 جاري إرسال أمر التقاط الصورة إلى ESP32-CAM...');
         try {
             await database.ref('commands/esp32cam').set({
                 action: 'capture',
                 timestamp: Date.now(),
                 processed: false
             });
-            showToast('✅ Command sent, waiting for image...');
+            showToast('✅ تم إرسال الأمر، في انتظار الصورة...');
             setTimeout(() => {
                 database.ref('camera/latestImageUrl').once('value').then((snap) => {
-                    if(snap.exists()) {
+                    if(snap.exists() && snap.val() !== "") {
                         document.getElementById('latest-image').src = snap.val();
                         document.getElementById('latest-image').style.display = 'block';
-                        showToast('✅ New image captured!');
+                        showToast('✅ تم التقاط صورة جديدة!');
                     }
                 });
             }, 5000);
         } catch(e) {
-            showToast('❌ Failed: ' + e.message);
+            showToast('❌ فشل: ' + e.message);
         }
     }
 
-    // ==================== Control Functions ====================
+    // ==================== وظائف التحكم ====================
     async function controlDevice(device, turnOn) {
         if(autoMode) {
-            showToast('Manual control not available in auto mode');
+            showToast('التحكم اليدوي غير متاح في الوضع التلقائي');
             return;
         }
         
         if(device === 'pump' && turnOn === true) {
             if(currentWaterLevel < 20) {
-                showToast('❌ Cannot start pump! Water level is too low (' + currentWaterLevel + '%)');
+                showToast('❌ لا يمكن تشغيل المضخة! منسوب الماء منخفض جداً (' + currentWaterLevel + '%)');
                 return;
             }
         }
         
         if(device === 'pump' && pumpState !== turnOn) {
-            pumpState = turnOn;
             await database.ref('devices/pump').set(turnOn);
             await database.ref('commands/esp8266').set({ device: 'pump', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
-            showToast(turnOn ? '✅ Pump ON' : '⛔ Pump OFF');
+            showToast(turnOn ? '✅ تم تشغيل المضخة' : '⛔ تم إيقاف المضخة');
         }
         else if(device === 'fan' && fanState !== turnOn) {
-            fanState = turnOn;
             await database.ref('devices/fan').set(turnOn);
             await database.ref('commands/esp8266').set({ device: 'fan', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
-            showToast(turnOn ? '✅ Fan ON' : '⛔ Fan OFF');
+            showToast(turnOn ? '✅ تم تشغيل المروحة' : '⛔ تم إيقاف المروحة');
         }
         else if(device === 'light' && lightState !== turnOn) {
-            lightState = turnOn;
             await database.ref('devices/light').set(turnOn);
             await database.ref('commands/esp8266').set({ device: 'light', action: turnOn ? 'ON' : 'OFF', timestamp: Date.now() });
-            showToast(turnOn ? '✅ Light ON' : '⛔ Light OFF');
+            showToast(turnOn ? '✅ تم تشغيل الإضاءة' : '⛔ تم إيقاف الإضاءة');
         }
         updateDeviceUI();
     }
@@ -622,12 +655,12 @@
         autoMode = !autoMode;
         await database.ref('system/mode').set(autoMode ? 'AUTO' : 'MANUAL');
         await database.ref('commands/esp8266').set({ device: 'mode', action: autoMode ? 'AUTO' : 'MANUAL', timestamp: Date.now() });
-        showToast(`Switched to ${autoMode ? 'Auto' : 'Manual'} mode`);
+        showToast(`تم التبديل إلى الوضع ${autoMode ? 'التلقائي' : 'اليدوي'}`);
         updateModeUI();
         updatePumpButtonsState();
     }
 
-    // ==================== UI Updates ====================
+    // ==================== تحديثات واجهة المستخدم ====================
     function updateDeviceUI() {
         const pumpDiv = document.getElementById('ctrl-pump');
         if(pumpDiv) { pumpDiv.innerHTML = pumpState ? 'ON' : 'OFF'; pumpDiv.className = `control-status ${pumpState ? 'status-on' : 'status-off'}`; }
@@ -638,7 +671,10 @@
     }
 
     function updateComparison() {
-        if(!currentPlant) { document.getElementById('analysis-text').innerHTML = 'Select a crop first'; return; }
+        if(!currentPlant) { 
+            document.getElementById('analysis-text').innerHTML = 'اختر محصولاً أولاً'; 
+            return; 
+        }
         
         const idealSoil = currentPlant.idealSoil || 50;
         const idealTemp = currentPlant.idealTemp || 25;
@@ -654,30 +690,30 @@
         const tempDiff = Math.abs(sensorData.temp - idealTemp);
         const lightDiff = Math.abs(sensorData.light - idealLight);
 
-        let analysis = `🌱 Analysis for ${currentPlant.name}:<br>`;
-        if(sensorData.soil < idealSoil - 8) analysis += `⚠️ Soil moisture is low (${Math.round(sensorData.soil)}%) → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
-        if(sensorData.temp > idealTemp + 5) analysis += `🔥 Temperature is high (${sensorData.temp.toFixed(1)}°C) → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
-        if(sensorData.light < idealLight - 150) analysis += `💡 Light is low → ${autoMode ? 'AI will activate' : 'activate manually'}.<br>`;
-        if(currentWaterLevel < 20) analysis += `<br>⚠️ CRITICAL: Water level is LOW (${currentWaterLevel}%). Pump is DISABLED!<br>`;
+        let analysis = `🌱 تحليل لـ ${currentPlant.name}:<br>`;
+        if(sensorData.soil < idealSoil - 8) analysis += `⚠️ رطوبة التربة منخفضة (${Math.round(sensorData.soil)}%) → ${autoMode ? 'AI سيقوم بالري' : 'قم بالري يدوياً'}.<br>`;
+        if(sensorData.temp > idealTemp + 5) analysis += `🔥 درجة الحرارة مرتفعة (${sensorData.temp.toFixed(1)}°C) → ${autoMode ? 'AI سيقوم بتشغيل المروحة' : 'قم بتشغيل المروحة يدوياً'}.<br>`;
+        if(sensorData.light < idealLight - 150) analysis += `💡 الإضاءة منخفضة → ${autoMode ? 'AI سيقوم بتشغيل الإضاءة' : 'قم بتشغيل الإضاءة يدوياً'}.<br>`;
+        if(currentWaterLevel < 20) analysis += `<br>⚠️ خطر: منسوب الماء منخفض جداً (${currentWaterLevel}%). المضخة معطلة!<br>`;
 
         let healthScore = 100 - Math.min(30, soilDiff/2) - Math.min(25, tempDiff*2) - Math.min(25, lightDiff/20);
         healthScore = Math.max(0, Math.min(100, healthScore));
-        let healthText = healthScore >= 70 ? 'Excellent ✅' : (healthScore >= 50 ? 'Moderate ⚠️' : 'Poor ❌');
-        analysis += `<br>📊 Plant Health: ${Math.round(healthScore)}% (${healthText})`;
+        let healthText = healthScore >= 70 ? 'ممتاز ✅' : (healthScore >= 50 ? 'متوسط ⚠️' : 'ضعيف ❌');
+        analysis += `<br>📊 صحة النبات: ${Math.round(healthScore)}% (${healthText})`;
         document.getElementById('analysis-text').innerHTML = analysis;
         
         let recText = '';
-        if(sensorData.soil < idealSoil - 8) recText += '⚡ Low soil moisture ';
-        if(sensorData.temp > idealTemp + 5) recText += '🌡️ High temperature ';
-        if(sensorData.light < idealLight - 150) recText += '💡 Low light ';
-        if(currentWaterLevel < 20) recText = '⚠️ WATER LEVEL LOW - Refill tank!';
-        document.getElementById('ai-rec-text').innerHTML = recText || 'All conditions are good';
+        if(sensorData.soil < idealSoil - 8) recText += '⚡ رطوبة التربة منخفضة ';
+        if(sensorData.temp > idealTemp + 5) recText += '🌡️ درجة حرارة مرتفعة ';
+        if(sensorData.light < idealLight - 150) recText += '💡 إضاءة منخفضة ';
+        if(currentWaterLevel < 20) recText = '⚠️ منسوب الماء منخفض جداً - أعد تعبئة الخزان!';
+        document.getElementById('ai-rec-text').innerHTML = recText || 'جميع الظروف جيدة';
         
-        document.getElementById('health-status').innerHTML = healthScore >= 70 ? '<i class="fas fa-check-circle"></i> Excellent ✅' : (healthScore >= 50 ? '<i class="fas fa-exclamation-triangle"></i> Moderate ⚠️' : '<i class="fas fa-times-circle"></i> Poor ❌');
+        document.getElementById('health-status').innerHTML = healthScore >= 70 ? '<i class="fas fa-check-circle"></i> ممتاز ✅' : (healthScore >= 50 ? '<i class="fas fa-exclamation-triangle"></i> متوسط ⚠️' : '<i class="fas fa-times-circle"></i> ضعيف ❌');
         
-        document.getElementById('soil-status-badge').innerHTML = soilDiff <= 10 ? '<span class="status-badge status-good">Ideal</span>' : (soilDiff <= 20 ? '<span class="status-badge status-warning">Close</span>' : '<span class="status-badge status-danger">Outside</span>');
-        document.getElementById('temp-status-badge').innerHTML = tempDiff <= 3 ? '<span class="status-badge status-good">Ideal</span>' : (tempDiff <= 7 ? '<span class="status-badge status-warning">Warning</span>' : '<span class="status-badge status-danger">Critical</span>');
-        document.getElementById('light-status-badge').innerHTML = lightDiff <= 200 ? '<span class="status-badge status-good">Good</span>' : '<span class="status-badge status-warning">Low</span>';
+        document.getElementById('soil-status-badge').innerHTML = soilDiff <= 10 ? '<span class="status-badge status-good">مثالي</span>' : (soilDiff <= 20 ? '<span class="status-badge status-warning">قريب</span>' : '<span class="status-badge status-danger">خارج النطاق</span>');
+        document.getElementById('temp-status-badge').innerHTML = tempDiff <= 3 ? '<span class="status-badge status-good">مثالي</span>' : (tempDiff <= 7 ? '<span class="status-badge status-warning">تحذير</span>' : '<span class="status-badge status-danger">حرج</span>');
+        document.getElementById('light-status-badge').innerHTML = lightDiff <= 200 ? '<span class="status-badge status-good">جيد</span>' : '<span class="status-badge status-warning">منخفض</span>';
     }
 
     function updateModeUI() {
@@ -685,13 +721,13 @@
         const toggleBtn = document.getElementById('toggle-mode-real');
         
         if(autoMode) {
-            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-robot"></i> Auto`;
-            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> Switch to Manual`;
-            document.getElementById('mode-description').innerHTML = '⚠️ Auto mode: AI controls devices automatically';
+            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-robot"></i> تلقائي`;
+            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> تبديل إلى يدوي`;
+            document.getElementById('mode-description').innerHTML = '⚠️ الوضع التلقائي: AI يتحكم في الأجهزة تلقائياً';
         } else {
-            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-hand-paper"></i> Manual`;
-            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> Switch to Auto`;
-            document.getElementById('mode-description').innerHTML = '✅ Manual mode: you can control devices manually';
+            if(modeBadge) modeBadge.innerHTML = `<i class="fas fa-hand-paper"></i> يدوي`;
+            if(toggleBtn) toggleBtn.innerHTML = `<i class="fas fa-exchange-alt"></i> تبديل إلى تلقائي`;
+            document.getElementById('mode-description').innerHTML = '✅ الوضع اليدوي: يمكنك التحكم في الأجهزة يدوياً';
         }
         
         const buttons = ['ctrl-pump-on', 'ctrl-pump-off', 'ctrl-fan-on', 'ctrl-fan-off', 'ctrl-light-on', 'ctrl-light-off', 'quick-pump', 'quick-fan-on', 'quick-fan-off', 'quick-light-on', 'quick-light-off'];
@@ -699,7 +735,7 @@
         updatePumpButtonsState();
     }
 
-    // ==================== Plants Functions ====================
+    // ==================== وظائف النباتات ====================
     async function loadPlants() {
         try {
             const snapshot = await db.collection('plants').orderBy('name').get();
@@ -708,8 +744,8 @@
             renderPlantsTable();
             renderPlantSelect();
         } catch(e) {
-            console.log("Firestore error:", e);
-            document.getElementById('error-msg').innerHTML = '⚠️ Firestore error: ' + e.message;
+            console.log("خطأ في Firestore:", e);
+            document.getElementById('error-msg').innerHTML = '⚠️ خطأ في Firestore: ' + e.message;
             document.getElementById('error-msg').style.display = 'block';
         }
     }
@@ -727,7 +763,7 @@
                 <td>${p.idealTemp || 25}°C</td>
                 <td>${p.idealHumidity || 60}%</td>
                 <td>${p.idealLight || 500} lux</td>
-                <td><button class="delete-plant btn btn-outline" data-id="${p.id}"><i class="fas fa-trash"></i> Delete</button></td>
+                <td><button class="delete-plant btn btn-outline" data-id="${p.id}"><i class="fas fa-trash"></i> حذف</button></td>
             `;
         });
         document.querySelectorAll('.delete-plant').forEach(btn => btn.addEventListener('click', () => deletePlant(btn.dataset.id)));
@@ -736,7 +772,7 @@
     function renderPlantSelect() {
         const select = document.getElementById('current-plant-select');
         if(!select) return;
-        select.innerHTML = '<option value="">-- Select Crop --</option>';
+        select.innerHTML = '<option value="">-- اختر محصول --</option>';
         plants.forEach(p => select.innerHTML += `<option value="${p.id}">🌱 ${p.name}</option>`);
         const saved = localStorage.getItem('hakimgrow_currentPlant');
         if(saved) { select.value = saved; currentPlantId = saved; currentPlant = plants.find(p => p.id === currentPlantId); updateComparison(); updateModeUI(); }
@@ -746,26 +782,26 @@
             currentPlant = plants.find(p => p.id === currentPlantId);
             updateComparison();
             updateModeUI();
-            showToast(`Selected ${currentPlant?.name || ''}`);
+            showToast(`تم اختيار ${currentPlant?.name || ''}`);
         });
     }
 
     async function addPlant(name, idealSoil, idealTemp, idealHumidity, idealLight) {
         await db.collection('plants').add({ name, idealSoil: Number(idealSoil), idealTemp: Number(idealTemp), idealHumidity: Number(idealHumidity), idealLight: Number(idealLight), createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-        showToast(`Added ${name}`);
+        showToast(`تمت إضافة ${name}`);
         loadPlants();
     }
 
     async function deletePlant(id) {
-        if(confirm('Delete this plant?')) {
+        if(confirm('هل تريد حذف هذا النبات؟')) {
             await db.collection('plants').doc(id).delete();
             if(currentPlantId === id) { currentPlantId = null; currentPlant = null; localStorage.removeItem('hakimgrow_currentPlant'); }
             loadPlants();
-            showToast('Plant deleted');
+            showToast('تم حذف النبات');
         }
     }
 
-    // ==================== AI Log Functions ====================
+    // ==================== وظائف سجل AI ====================
     async function loadAILog() {
         try {
             const snapshot = await db.collection('ai_logs').orderBy('timestamp', 'desc').limit(30).get();
@@ -775,27 +811,27 @@
             snapshot.forEach(doc => {
                 const d = doc.data();
                 let time = '--';
-                if(d.timestamp?.toDate) time = d.timestamp.toDate().toLocaleString();
+                if(d.timestamp?.toDate) time = d.timestamp.toDate().toLocaleString('ar-EG');
                 tbody.innerHTML += `<tr><td>${time}</td><td>${d.plantName||'--'}</td><td>${d.soil}%</td><td>${d.temp}°C</td><td>${d.humidity}%</td><td>${d.light} lux</td><td>${d.action}</td></tr>`;
             });
-            if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="7">No logs yet</td></tr>';
+            if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="7">لا توجد سجلات بعد</td></tr>';
         } catch(e) {
-            console.log("AI Log error:", e);
+            console.log("خطأ في سجل AI:", e);
         }
     }
 
     async function clearAllLogs() {
-        if(confirm('Clear all AI logs?')) {
+        if(confirm('هل تريد مسح جميع سجلات AI؟')) {
             const snapshot = await db.collection('ai_logs').get();
             const batch = db.batch();
             snapshot.forEach(doc => batch.delete(doc.ref));
             await batch.commit();
-            showToast('Logs cleared');
+            showToast('تم مسح السجلات');
             loadAILog();
         }
     }
 
-    // ==================== Event Listeners ====================
+    // ==================== مستمعات الأحداث ====================
     function setupEventListeners() {
         document.getElementById('open-add-plant')?.addEventListener('click', () => document.getElementById('plant-modal').style.display = 'flex');
         document.getElementById('close-modal')?.addEventListener('click', () => document.getElementById('plant-modal').style.display = 'none');
@@ -836,16 +872,23 @@
                 document.getElementById(sectionId).classList.add('active');
             });
         });
+        
+        // إغلاق المودال عند الضغط خارج المحتوى
+        window.onclick = (e) => {
+            const modal = document.getElementById('plant-modal');
+            if(e.target === modal) modal.style.display = 'none';
+        };
     }
 
-    // ==================== Init App ====================
+    // ==================== تهيئة التطبيق ====================
     function initApp() {
         initCharts();
         loadPlants();
         loadAILog();
         setupRealtimeListeners();
         setupEventListeners();
-        showToast('System ready - Live updates active');
+        showToast('النظام جاهز - التحديثات المباشرة نشطة');
+        console.log("✅ تم تهيئة التطبيق بنجاح");
     }
     
     initApp();
